@@ -1,0 +1,109 @@
+import streamlit as st
+import google.generativeai as genai
+
+# --- إعدادات الصفحة ---
+st.set_page_config(
+    page_title="تطبيق إسكندر للتدبر القرآني",
+    page_icon="📜",
+    layout="centered"
+)
+
+# --- تصميم الواجهة (CSS) لمسة إسكندر الخاصة ---
+st.markdown("""
+    <style>
+    @import url('https://fonts.googleapis.com/css2?family=Amiri&display=swap');
+    
+    html, body, [class*="css"] {
+        font-family: 'Amiri', serif;
+        direction: rtl;
+        text-align: right;
+    }
+    
+    .stApp { background-color: #f4f1ea; } /* لون ورقي كلاسيكي */
+    
+    .main-title { 
+        color: #5d4037; 
+        text-align: center; 
+        font-size: 2.8rem; 
+        font-weight: bold;
+        border-bottom: 2px solid #5d4037;
+        margin-bottom: 10px;
+    }
+    
+    .subtitle {
+        text-align: center;
+        color: #8d6e63;
+        font-size: 1.2rem;
+        margin-bottom: 30px;
+    }
+
+    .response-box { 
+        background-color: #ffffff; 
+        padding: 25px; 
+        border-radius: 10px; 
+        border: 1px solid #d7ccc8;
+        box-shadow: 5px 5px 15px rgba(0,0,0,0.05);
+        line-height: 1.8;
+        font-size: 1.1rem;
+    }
+    
+    .stButton>button {
+        width: 100%;
+        background-color: #5d4037;
+        color: white;
+        border-radius: 5px;
+        height: 3em;
+        font-size: 1.1rem;
+    }
+    </style>
+    """, unsafe_allow_html=True)
+
+# --- إعداد المحرك الذكي ---
+API_KEY = "ضع_مفتاحك_هنا" 
+genai.configure(api_key=API_KEY)
+
+def ask_eskandar_model(user_query):
+    # استخدام موديل متطور للاستنباط القوي
+    model = genai.GenerativeModel('gemini-1.5-flash')
+    
+    prompt = f"""
+    أنت الآن 'مساعد إسكندر الذكي لفهم القرآن'. 
+    مهمتك: الإجابة على سؤال المستخدم بدليل قرآني قاطع واستنباط عميق جداً.
+    
+    هيكل الإجابة المطلوب:
+    1. نص الآية (بخط بارز).
+    2. اسم السورة ورقم الآية.
+    3. 'الاستنباط القوي': شرح فلسفي وعملي لكيفية حل الآية للمسألة المطروحة.
+    4. خاتمة بلمسة حكيمة.
+    
+    سؤال المستخدم: {user_query}
+    """
+    
+    response = model.generate_content(prompt)
+    return response.text
+
+# --- واجهة المستخدم ---
+st.markdown('<p class="main-title">📜 تطبيق إسكندر للقرآن الكريم</p>', unsafe_allow_html=True)
+st.markdown('<p class="subtitle">محرك ذكاء اصطناعي للاستنباط القرآني العميق</p>', unsafe_allow_html=True)
+
+# صندوق الإدخال
+user_input = st.text_input("اطرح سؤالك أو موضوعك هنا (مثلاً: كيف أحقق السلام الداخلي؟):")
+
+if st.button("اسأل إسكندر"):
+    if not API_KEY or API_KEY == "ضع_مفتاحك_هنا":
+        st.error("عذراً إسكندر، يجب وضع مفتاح API في الكود ليعمل المحرك.")
+    elif user_input:
+        with st.spinner("جاري استحضار الأدلة وتدبر الآيات..."):
+            try:
+                answer = ask_eskandar_model(user_input)
+                st.markdown("### الإجابة والدليل:")
+                st.markdown(f'<div class="response-box">{answer}</div>', unsafe_allow_html=True)
+            except Exception as e:
+                st.error(f"عذراً، حدث خطأ: {str(e)}")
+    else:
+        st.warning("أهلاً إسكندر، يرجى كتابة سؤالك أولاً.")
+
+# --- التذييل ---
+st.markdown("<br><br>", unsafe_allow_html=True)
+st.markdown("---")
+st.markdown(f"<center><b>حقوق التطبيق محفوظة لـ إسكندر © 2024</b></center>", unsafe_allow_html=True)
